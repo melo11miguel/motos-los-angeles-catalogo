@@ -6,12 +6,13 @@ import { revalidatePath } from "next/cache";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { listo, sql } from "@/lib/db";
-import { obtenerProducto, refrescarCatalogo, type Negocio } from "@/lib/datos";
+import { DEMO, obtenerProducto, refrescarCatalogo, type Negocio } from "@/lib/datos";
 import { borrarFoto, guardarFoto } from "@/lib/fotos";
 import { COOKIE_SESION, claveCorrecta, crearSesion, sesionValida } from "@/lib/sesion";
 import { categoriasDe, esSeccion } from "@/lib/secciones";
 
 async function exigirAdmin() {
+  if (DEMO) redirect("/admin");
   const c = await cookies();
   if (!(await sesionValida(c.get(COOKIE_SESION)?.value))) redirect("/admin/entrar");
   await listo();
@@ -38,6 +39,7 @@ function hecho() {
 export type Resultado = { error?: string; ok?: boolean; seccion?: string };
 
 export async function entrar(_prev: Resultado, fd: FormData): Promise<Resultado> {
+  if (DEMO) return { error: "El panel no está disponible en la demo." };
   if (!process.env.ADMIN_PASSWORD) return { error: "Falta configurar ADMIN_PASSWORD en Vercel." };
   if (!(await claveCorrecta(texto(fd, "clave")))) {
     await new Promise((r) => setTimeout(r, 800));

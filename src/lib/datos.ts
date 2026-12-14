@@ -2,6 +2,11 @@ import "server-only";
 import { unstable_cache, revalidateTag } from "next/cache";
 import { listo, sql } from "./db";
 import type { Seccion } from "./secciones";
+import seed from "./seed.json";
+
+/** Demo: sin base de datos, lee el catálogo de seed.json. */
+export const DEMO = process.env.NEXT_PUBLIC_DEMO === "1";
+const productosDemo = () => seed.productos as Producto[];
 
 export type Producto = {
   id: string;
@@ -31,6 +36,11 @@ export type Negocio = {
 export const TAG_CATALOGO = "catalogo";
 
 export async function listarProductos(seccion?: Seccion): Promise<Producto[]> {
+  if (DEMO) {
+    return productosDemo()
+      .filter((p) => !seccion || p.seccion === seccion)
+      .sort((a, b) => a.seccion.localeCompare(b.seccion) || a.orden - b.orden);
+  }
   await listo();
   const db = sql();
   const filas = seccion
@@ -44,6 +54,7 @@ export async function listarProductos(seccion?: Seccion): Promise<Producto[]> {
 }
 
 export async function obtenerProducto(id: string): Promise<Producto | null> {
+  if (DEMO) return productosDemo().find((p) => p.id === id) ?? null;
   await listo();
   const [p] = await sql()<Producto[]>`
     select id, seccion, nombre, version, precio, categoria, marca, img, destacado, nino, activo, orden
@@ -52,6 +63,7 @@ export async function obtenerProducto(id: string): Promise<Producto | null> {
 }
 
 export async function obtenerNegocio(): Promise<Negocio> {
+  if (DEMO) return { ...seed.negocio, whatsapp: process.env.DEMO_WHATSAPP || seed.negocio.whatsapp };
   await listo();
   const [fila] = await sql()<{ valor: Negocio }[]>`select valor from ajustes where clave = 'negocio'`;
   return fila.valor;
