@@ -800,3 +800,8 @@ body{
   .card{ opacity:1 !important; translate:none !important; break-inside:avoid; border:1px solid #ccc; }
   .grid{ grid-template-columns:repeat(3,1fr); }
 }
+
+/* Sello ATOM Industries */
+.pie__atom{ flex-basis:100%; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px 12px; margin:14px 0 0; padding-top:14px; border-top:1px solid rgba(212,173,87,.15); font-size:13px; color:var(--txt-2); }
+.pie__atom a{ display:inline-flex; align-items:center; gap:8px; color:var(--txt-1, #f3efe6); font-weight:700; text-decoration:underline; text-underline-offset:4px; }
+.pie__atom a:hover{ color:var(--acc-2); }
